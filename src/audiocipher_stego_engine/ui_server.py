@@ -41,7 +41,7 @@ from audiocipher_stego_engine.spectrogram import (
 from audiocipher_stego_engine.stego_engine import StegoEngine
 from audiocipher_stego_engine.wav_codec import AudioBuffer
 
-SERVER_VERSION = "2.7.0"
+SERVER_VERSION = "2.8.0"
 SERVER_START_TIME = time.time()
 MAX_BODY_BYTES = 1_572_864  # 1.5 MiB cap (allows valid WAV stego uploads, blocks >=2 MiB DoS payloads)
 

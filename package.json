@@ -1,6 +1,6 @@
 {
   "name": "audiocipher-stego-engine",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Acoustic Cryptography, High-Frequency Steganography, Audio Spectrogram Synthesis & FSK Modem — Desktop Workstation",
   "main": "electron/main.cjs",
   "bin": {

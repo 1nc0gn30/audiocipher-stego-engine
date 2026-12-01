@@ -1,4 +1,4 @@
-"""Comprehensive regression tests for v2.7.0 security, crypto, WAV, HTTP, MCP & CLI hardening."""
+"""Comprehensive regression tests for v2.8.0 security, crypto, WAV, HTTP, MCP & CLI hardening."""
 
 from __future__ import annotations
 

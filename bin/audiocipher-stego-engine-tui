@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AudioCipher Stego Studio (v2.7.0) — Live Loopback (:8096) Braille Telemetry TUI.
+"""AudioCipher Stego Studio (v2.8.0) — Live Loopback (:8096) Braille Telemetry TUI.
 
 Queries real telemetry from 127.0.0.1:8096:
   /health and /api/diagnostics
@@ -14,7 +14,7 @@ import sys
 import time
 import urllib.request
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 BRAILLE_BASE = 0x2800
 
 

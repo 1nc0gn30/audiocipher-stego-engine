@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AudioCipher Stego Studio v2.7.0 | Acoustic Cryptography &amp; Steganography</title>
+  <title>AudioCipher Stego Studio v2.8.0 | Acoustic Cryptography &amp; Steganography</title>
   <meta name="description" content="Zero-egress acoustic cryptography (v2 key-separated PBKDF2-HMAC-SHA256), 16-bit PCM WAV LSB steganography, forensic steganalysis, DTMF Goertzel decoder, ITU Morse synthesizer, and audible/ultrasonic BFSK air-gap modem.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/png" href="icon.png">
 
   <!-- OpenGraph & Twitter Social Meta -->
-  <meta property="og:title" content="AudioCipher Stego Studio v2.7.0 | Acoustic Cryptography &amp; Steganography">
+  <meta property="og:title" content="AudioCipher Stego Studio v2.8.0 | Acoustic Cryptography &amp; Steganography">
   <meta property="og:description" content="Zero-egress acoustic cryptography, 16-bit PCM WAV LSB steganography, forensic steganalysis, DTMF Goertzel decoder, ITU Morse synthesizer, and BFSK air-gap modem.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://audiocipher.nullai.tech">
@@ -28,7 +28,7 @@
         "@type": "WebApplication",
         "name": "AudioCipher Stego Studio",
         "alternateName": "AudioCipher Studio",
-        "softwareVersion": "2.7.0",
+        "softwareVersion": "2.8.0",
         "url": "https://audiocipher.nullai.tech",
         "applicationCategory": "SecurityApplication",
         "operatingSystem": "Linux, macOS, Windows, All modern web browsers",
@@ -605,7 +605,7 @@
       <div class="brand-title-wrap">
         <h1 class="brand-title">
           AudioCipher Stego Studio
-          <span class="pill-badge">v2.7.0</span>
+          <span class="pill-badge">v2.8.0</span>
           <span id="daemon-badge" class="pill-badge live">100% OPEN ACCESS</span>
         </h1>
         <span class="brand-sub">v2 Key-Separated Cipher • 16-bit PCM WAV LSB Stego • BFSK Air-Gap Modem</span>
@@ -616,6 +616,7 @@
       <button type="button" class="btn-action" id="btn-toggle-mic" onclick="toggleMicrophone()">Mic</button>
       <button type="button" class="btn-action" onclick="playCurrentAudio()">Play WAV</button>
       <button type="button" class="btn-action" id="btn-save-wav" onclick="handleSaveWav()">Save WAV</button>
+      <button type="button" class="btn-action" id="btn-share-mode" onclick="copyModeLink()" aria-label="Copy shareable studio mode link">Share Mode</button>
       <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" class="btn-action btn-coffee embed-hide">☕ Buy Us a Coffee</a>
       <a href="solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK" onclick="copySolana(this)" class="btn-action btn-solana embed-hide">◎ Solana Tip</a>
     </div>
@@ -845,7 +846,7 @@
 
   <script>
     /* ============================================================
-       AudioCipher Stego Studio v2.7.0
+       AudioCipher Stego Studio v2.8.0
        Live :8096 loopback dispatch (100% CLI/MCP wire parity) +
        wire-compatible offline in-browser fallback. Zero external egress.
        ============================================================ */
@@ -932,7 +933,7 @@
           if (data && data.service === 'audiocipher-stego-engine') {
             backendOnline = true;
             const badge = document.getElementById('daemon-badge');
-            if (badge) badge.textContent = `LIVE :8096 • v${data.version || '2.7.0'}`;
+            if (badge) badge.textContent = `LIVE :8096 • v${data.version || '2.8.0'}`;
             const tag = document.getElementById('enc-backend-tag');
             if (tag) tag.textContent = 'LIVE :8096 API (v2)';
             return true;
@@ -954,6 +955,46 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || data.message || `HTTP ${res.status}`);
       return data;
+    }
+
+    // --- Shareable Studio Mode Links (?mode=) — one-shot, allowlist-validated ---
+    const STUDIO_MODES = ['encrypt', 'stego', 'steganalysis', 'dtmf', 'morse', 'modem'];
+    let __modeLinkConsumed = false;
+
+    function applyModeFromURL() {
+      if (__modeLinkConsumed) return;
+      __modeLinkConsumed = true;
+      let params;
+      try {
+        params = new URLSearchParams(window.location.search);
+      } catch (e) { return; }
+      const m = params.get('mode');
+      if (m && STUDIO_MODES.includes(m) && m !== activeMode) {
+        const items = document.querySelectorAll('.mode-item');
+        const idx = STUDIO_MODES.indexOf(m);
+        switchMode(m, items[idx] || null);
+        showToast(`Studio mode opened from shared link: ${m}`, 'info');
+      }
+    }
+
+    function copyModeLink() {
+      const url = window.location.origin + window.location.pathname + '?mode=' + encodeURIComponent(STUDIO_MODES.includes(activeMode) ? activeMode : 'encrypt');
+      const done = () => showToast('Studio mode link copied — panel replays on open.', 'info');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => showToast('Copy failed — clipboard permission denied.', 'error'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (e) {
+          showToast('Copy failed — clipboard unavailable.', 'error');
+        }
+        ta.remove();
+      }
     }
 
     function switchMode(m, el) {
@@ -1648,6 +1689,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       probeBackend();
+      applyModeFromURL();
       const ta = document.getElementById('stego-payload');
       if (ta) ta.addEventListener('input', updateStegoFit);
       const preview = new Int16Array(2048);
@@ -1666,7 +1708,7 @@
       if (window.createSovereignTutorial) {
         window.createSovereignTutorial({
           toolId: "audiocipher-stego-engine",
-          toolName: "AudioCipher Stego Studio v2.7.0",
+          toolName: "AudioCipher Stego Studio v2.8.0",
           tagline: "Key-separated acoustic cryptography, 16-bit PCM WAV LSB steganography & BFSK air-gap modem.",
           accentColor: "#D4AF37",
           steps: [
