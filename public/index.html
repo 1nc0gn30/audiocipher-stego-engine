@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AudioCipher Stego Studio v2.6.0 | Acoustic Cryptography &amp; Steganography</title>
+  <title>AudioCipher Stego Studio v2.7.0 | Acoustic Cryptography &amp; Steganography</title>
   <meta name="description" content="Zero-egress acoustic cryptography (v2 key-separated PBKDF2-HMAC-SHA256), 16-bit PCM WAV LSB steganography, forensic steganalysis, DTMF Goertzel decoder, ITU Morse synthesizer, and audible/ultrasonic BFSK air-gap modem.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/png" href="icon.png">
 
   <!-- OpenGraph & Twitter Social Meta -->
-  <meta property="og:title" content="AudioCipher Stego Studio v2.6.0 | Acoustic Cryptography &amp; Steganography">
+  <meta property="og:title" content="AudioCipher Stego Studio v2.7.0 | Acoustic Cryptography &amp; Steganography">
   <meta property="og:description" content="Zero-egress acoustic cryptography, 16-bit PCM WAV LSB steganography, forensic steganalysis, DTMF Goertzel decoder, ITU Morse synthesizer, and BFSK air-gap modem.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://audiocipher.nullai.tech">
@@ -28,7 +28,7 @@
         "@type": "WebApplication",
         "name": "AudioCipher Stego Studio",
         "alternateName": "AudioCipher Studio",
-        "softwareVersion": "2.6.0",
+        "softwareVersion": "2.7.0",
         "url": "https://audiocipher.nullai.tech",
         "applicationCategory": "SecurityApplication",
         "operatingSystem": "Linux, macOS, Windows, All modern web browsers",
@@ -605,7 +605,7 @@
       <div class="brand-title-wrap">
         <h1 class="brand-title">
           AudioCipher Stego Studio
-          <span class="pill-badge">v2.6.0</span>
+          <span class="pill-badge">v2.7.0</span>
           <span id="daemon-badge" class="pill-badge live">100% OPEN ACCESS</span>
         </h1>
         <span class="brand-sub">v2 Key-Separated Cipher • 16-bit PCM WAV LSB Stego • BFSK Air-Gap Modem</span>
@@ -693,6 +693,7 @@
           <label for="stego-payload">Covert Payload to Embed</label>
           <textarea id="stego-payload" rows="3">CONFIDENTIAL_PASSPHRASE=omega_vector_9987</textarea>
         </div>
+        <div id="stego-fit" role="status" aria-live="polite" style="font-family:ui-monospace,monospace;font-size:12px;color:var(--text-muted,#8a8fa0);margin:-4px 0 10px;"></div>
         <div class="action-row">
           <button type="button" class="btn-primary" onclick="runStegoEmbed()">Embed into 16-bit PCM WAV</button>
           <button type="button" class="btn-secondary" onclick="runStegoExtract()">Extract &amp; Verify CRC-32</button>
@@ -844,7 +845,7 @@
 
   <script>
     /* ============================================================
-       AudioCipher Stego Studio v2.6.0
+       AudioCipher Stego Studio v2.7.0
        Live :8096 loopback dispatch (100% CLI/MCP wire parity) +
        wire-compatible offline in-browser fallback. Zero external egress.
        ============================================================ */
@@ -931,7 +932,7 @@
           if (data && data.service === 'audiocipher-stego-engine') {
             backendOnline = true;
             const badge = document.getElementById('daemon-badge');
-            if (badge) badge.textContent = `LIVE :8096 • v${data.version || '2.6.0'}`;
+            if (badge) badge.textContent = `LIVE :8096 • v${data.version || '2.7.0'}`;
             const tag = document.getElementById('enc-backend-tag');
             if (tag) tag.textContent = 'LIVE :8096 API (v2)';
             return true;
@@ -1100,6 +1101,29 @@
       return q1 * q1 + q2 * q2 - coeff * q1 * q2;
     }
 
+    function stegoCapacityBytes(totalSamples) {
+      const n = Number(totalSamples) || 0;
+      return Math.max(0, Math.floor(n / 8) - 12);
+    }
+
+    function fmtBytes(b) {
+      return b >= 1024 ? (b / 1024).toFixed(1) + ' kB' : b + ' B';
+    }
+
+    function updateStegoFit() {
+      const el = document.getElementById('stego-fit');
+      if (!el) return;
+      const ta = document.getElementById('stego-payload');
+      const payloadBytes = new TextEncoder().encode(ta ? ta.value : '').length;
+      const n = (typeof lastCarrierSamples !== 'undefined' && lastCarrierSamples) ? lastCarrierSamples.length : 0;
+      const sr = (typeof lastSampleRate !== 'undefined' && lastSampleRate) ? lastSampleRate : 44100;
+      const cap = n > 0 ? stegoCapacityBytes(n) : stegoCapacityBytes(Math.floor(sr * 2));
+      const src = n > 0 ? 'loaded carrier' : 'default 2s offline carrier';
+      const ok = payloadBytes <= cap;
+      el.textContent = 'CAPACITY ' + fmtBytes(cap) + ' (' + src + ') · payload ' + fmtBytes(payloadBytes) + ' · ' + (ok ? 'FITS' : 'TOO BIG — shorten payload or load longer audio');
+      el.style.color = ok ? '' : 'var(--warn, #E8B13C)';
+    }
+
     function renderSamplesToCanvases(samples, sampleRate = 44100) {
       try {
         const scopeCanvas = document.getElementById('scope-canvas');
@@ -1149,6 +1173,7 @@
           if (stEl) stEl.textContent = `PCM Ready (${(samples.length / sampleRate).toFixed(2)}s @ ${sampleRate}Hz)`;
         }
       } catch (_) {}
+      updateStegoFit();
     }
 
     /* ---- Web Audio Playback ---- */
@@ -1623,6 +1648,8 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       probeBackend();
+      const ta = document.getElementById('stego-payload');
+      if (ta) ta.addEventListener('input', updateStegoFit);
       const preview = new Int16Array(2048);
       for (let i = 0; i < 2048; i++) {
         preview[i] = Math.round(Math.sin(2 * Math.PI * 440 * (i / 22050)) * 14000 + Math.sin(2 * Math.PI * 880 * (i / 22050)) * 4000);
@@ -1639,7 +1666,7 @@
       if (window.createSovereignTutorial) {
         window.createSovereignTutorial({
           toolId: "audiocipher-stego-engine",
-          toolName: "AudioCipher Stego Studio v2.6.0",
+          toolName: "AudioCipher Stego Studio v2.7.0",
           tagline: "Key-separated acoustic cryptography, 16-bit PCM WAV LSB steganography & BFSK air-gap modem.",
           accentColor: "#D4AF37",
           steps: [

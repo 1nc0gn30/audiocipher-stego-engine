@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/hero-banner.svg" alt="AudioCipher Stego Studio v2.6.0 Banner" width="100%" />
+  <img src="assets/hero-banner.svg" alt="AudioCipher Stego Studio v2.7.0 Banner" width="100%" />
 </div>
 
 # AudioCipher Stego Studio (`audiocipher-stego-engine`)
@@ -9,7 +9,7 @@ Audio-keyed encryption (v2 key-separated PBKDF2-HMAC-SHA256), 16-bit PCM WAV LSB
 - **Repositories**: `https://github.com/1nc0gn30/audiocipher-stego-engine` • `https://github.com/NullAITech/audiocipher-stego-engine`
 - **Zoth Studio v2 Dossier**: `https://zoth.nullai.tech/tools/audiocipher-stego-engine`
 - **Local Workstation**: `http://127.0.0.1:8096`
-- **Version**: `2.6.0`
+- **Version**: `2.7.0`
 - **Author**: Neal Frazier Tech (`@1nc0gn30`) • NullAI Platform (`https://nullai.tech`)
 - **License**: MIT (100% free and open-source; zero paywalls)
 
@@ -57,7 +57,7 @@ audiocipher-stego-engine/
 
 | Method | Path | Description |
 | :--- | :--- | :--- |
-| `GET` / `HEAD` | `/health` (`/api/health`) | Service health status, version (`2.6.0`), and uptime |
+| `GET` / `HEAD` | `/health` (`/api/health`) | Service health status, version (`2.7.0`), and uptime |
 | `GET` / `HEAD` | `/api/diagnostics` | Runtime, v2 crypto parameters, body cap, and MCP tool count |
 | `POST` | `/api/encrypt` | Encrypt payload with base64 audio key and `volume_db` (v2 key-separated) |
 | `POST` | `/api/decrypt` | Authenticate and decrypt v2 or legacy v1 ciphertext blob |

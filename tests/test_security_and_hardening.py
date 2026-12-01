@@ -1,4 +1,4 @@
-"""Comprehensive regression tests for v2.6.0 security, crypto, WAV, HTTP, MCP & CLI hardening."""
+"""Comprehensive regression tests for v2.7.0 security, crypto, WAV, HTTP, MCP & CLI hardening."""
 
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ from audiocipher_stego_engine.crypto_core import (
     encrypt_payload,
 )
 from audiocipher_stego_engine.mcp_server import MCPServer
+from audiocipher_stego_engine import __version__ as PKG_VERSION
 from audiocipher_stego_engine.ui_server import (
     MAX_BODY_BYTES,
     _is_local_host,
@@ -384,7 +385,7 @@ def test_mcp_missing_required_arg_returns_32602():
 def test_mcp_version_and_all_9_tools():
     server = MCPServer()
     init = json.loads(server.handle_request(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})))
-    assert init["result"]["serverInfo"]["version"] == "2.6.0"
+    assert init["result"]["serverInfo"]["version"] == PKG_VERSION
     tools = json.loads(server.handle_request(json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})))
     assert len(tools["result"]["tools"]) == 9
 
@@ -397,20 +398,20 @@ def test_cli_and_tui_wrappers():
     tui_bin = str(REPO_ROOT / "bin" / "audiocipher-stego-engine-tui")
 
     r_ver = subprocess.run([sys.executable, cli_bin, "--version"], capture_output=True, text=True, check=True)
-    assert "2.6.0" in r_ver.stdout
+    assert PKG_VERSION in r_ver.stdout
 
     r_json = subprocess.run([sys.executable, cli_bin, "--status", "--json"], capture_output=True, text=True, check=True)
     info = json.loads(r_json.stdout)
-    assert info["version"] == "2.6.0"
+    assert info["version"] == PKG_VERSION
     assert info["mcp_tools_count"] == 9
 
     r_tui_ver = subprocess.run([sys.executable, tui_bin, "--version"], capture_output=True, text=True, check=True)
-    assert "2.6.0" in r_tui_ver.stdout
+    assert PKG_VERSION in r_tui_ver.stdout
 
     r_tui_status = subprocess.run([sys.executable, tui_bin, "--status"], capture_output=True, text=True, check=True)
-    assert "AUDIOCIPHER STEGO STUDIO v2.6.0" in r_tui_status.stdout
+    assert f"AUDIOCIPHER STEGO STUDIO v{PKG_VERSION}" in r_tui_status.stdout
 
     r_tui_json = subprocess.run([sys.executable, tui_bin, "--json"], capture_output=True, text=True, check=True)
     snap = json.loads(r_tui_json.stdout)
     assert snap["tool"] == "audiocipher-stego-engine"
-    assert snap["version"] == "2.6.0"
+    assert snap["version"] == PKG_VERSION

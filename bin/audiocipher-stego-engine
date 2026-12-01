@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AudioCipher Stego Studio (v2.6.0) — Unified ZothOS & Local Workstation CLI."""
+"""AudioCipher Stego Studio (v2.7.0) — Unified ZothOS & Local Workstation CLI."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ TOOL_DESC = (
     "steganography, forensic steganalysis, DTMF Goertzel codec, ITU Morse synthesizer, "
     "and audible/ultrasonic BFSK air-gap modem."
 )
-TOOL_VERSION = "2.6.0"
+TOOL_VERSION = "2.7.0"
 TOOL_CATEGORY = "Security & OpSec"
 TOOL_PORT = int(os.environ.get("AUDIOCIPHER_PORT", "8096"))
 STUDIO_URL = f"http://127.0.0.1:3000/tools/{TOOL_ID}"

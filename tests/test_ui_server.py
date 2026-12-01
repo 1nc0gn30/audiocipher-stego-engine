@@ -83,3 +83,49 @@ def test_api_dtmf_endpoints(live_server):
         assert dec_data["status"] == "success"
         assert dec_data["decoded_digits"] == "123#"
 
+
+
+def _tiny_wav_b64(samples=100, rate=8000):
+    import base64
+    import struct
+    import wave
+    import io
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as fh:
+        fh.setnchannels(1)
+        fh.setsampwidth(2)
+        fh.setframerate(rate)
+        fh.writeframes(struct.pack("<%dh" % samples, *([0] * samples)))
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def _post(base, path, payload):
+    req = urllib.request.Request(
+        base + path,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        return exc.code, json.loads(exc.read().decode("utf-8"))
+
+
+def test_stego_embed_rejects_oversize_payload(live_server):
+    carrier = _tiny_wav_b64(samples=100)  # capacity: 100//8 - 12 = 0 bytes
+    status, data = _post(live_server, "/api/stego/embed",
+                         {"payload": "TOO-BIG", "carrier_wav_base64": carrier})
+    assert status == 400
+    assert "capacity" in data["error"].lower() or "exceeds" in data["error"].lower()
+    assert data["max_payload_bytes"] == 0
+    assert data["payload_bytes"] == len(b"TOO-BIG")
+
+
+def test_stego_embed_accepts_fitting_payload(live_server):
+    carrier = _tiny_wav_b64(samples=8000)  # capacity: 8000//8 - 12 = 988 bytes
+    status, data = _post(live_server, "/api/stego/embed",
+                         {"payload": "fits", "carrier_wav_base64": carrier})
+    assert status == 200
+    assert data["status"] == "success"
+    assert data["payload_size_bytes"] == 4

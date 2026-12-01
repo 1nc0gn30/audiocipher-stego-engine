@@ -41,7 +41,7 @@ from audiocipher_stego_engine.spectrogram import (
 from audiocipher_stego_engine.stego_engine import StegoEngine
 from audiocipher_stego_engine.wav_codec import AudioBuffer
 
-SERVER_VERSION = "2.6.0"
+SERVER_VERSION = "2.7.0"
 SERVER_START_TIME = time.time()
 MAX_BODY_BYTES = 1_572_864  # 1.5 MiB cap (allows valid WAV stego uploads, blocks >=2 MiB DoS payloads)
 
@@ -496,6 +496,17 @@ class AudioCipherHTTPHandler(BaseHTTPRequestHandler):
             if carrier_b64 is not None and carrier_b64 != "":
                 carrier_bytes = _strict_b64decode(carrier_b64, "carrier_wav_base64")
                 carrier = AudioBuffer.from_wav_bytes(carrier_bytes)
+                cap = StegoEngine.calculate_stego_capacity(carrier, method="lsb")
+                if len(payload_bytes) > cap["max_payload_bytes"]:
+                    return self._send_json(
+                        {
+                            "error": "Payload exceeds carrier LSB capacity.",
+                            "carrier_samples": cap["total_samples"],
+                            "max_payload_bytes": cap["max_payload_bytes"],
+                            "payload_bytes": len(payload_bytes),
+                        },
+                        status=400,
+                    )
             else:
                 duration = max(2.0, (len(payload_bytes) + 16) * 8 / 44100.0 + 0.5)
                 carrier = AudioBuffer.generate_carrier_chord([440.0, 554.37, 659.25], duration=duration)
